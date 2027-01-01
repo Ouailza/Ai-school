@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AI Quiz Solver</title>
+
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root {
+    --bg: #090b12;
+    --panel: #111522;
+    --panel2: #151b2b;
+    --line: #242b3d;
+    --text: #f2f4fb;
+    --muted: #929bb0;
+    --blue: #7c8cff;
+    --purple: #ad7cff;
+    --green: #68d9ae;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 235px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--line);
+    padding: 28px 18px;
+    display: flex;
+    flex-direction: column;
+    background: #0c0f18;
+}
+
+.brand {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 0 10px 42px;
+}
+
+.brand-icon {
+    display: grid;
+    place-items: center;
+    width: 39px;
+    height: 39px;
+    border-radius: 13px;
+    background: linear-gradient(135deg,#687bff,#a66cff);
+    font-size: 22px;
+}
+
+.brand b {
+    font: 700 17px 'Space Grotesk';
+    display: block;
+}
+
+.brand small {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+}
+
+nav {
+    display: grid;
+    gap: 8px;
+}
+
+nav a {
+    padding: 13px 12px;
+    color: var(--muted);
+    text-decoration: none;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+nav a.active,
+nav a:hover {
+    color: #fff;
+    background: #1a2032;
+}
+
+.side-note {
+    margin-top: auto;
+    padding: 15px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.side-note span {
+    color: var(--muted);
+}
+
+main {
+    width: min(1180px,100%);
+    padding: 36px 46px;
+    margin: 0 auto;
+}
+
+header,
+.section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.eyebrow {
+    font-size: 9px;
+    letter-spacing: 1.8px;
+    color: #8794ff;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+h1,h2,h3,p {
+    margin-top: 0;
+}
+
+h1 {
+    font: 600 27px 'Space Grotesk';
+    margin-bottom: 25px;
+}
+
+.status {
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    padding: 8px 12px;
+    border-radius: 30px;
+}
+
+.status i {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: var(--green);
+    border-radius: 50%;
+    margin-right: 7px;
+}
+
+.welcome {
+    min-height: 205px;
+    padding: 30px 35px;
+    border: 1px solid #343456;
+    border-radius: 16px;
+    background: radial-gradient(circle at 85% 45%,#302455 0,#1b1d39 28%,#141a2b 68%);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.welcome h2 {
+    font: 600 29px/1.25 'Space Grotesk';
+    margin: 10px 0;
+}
+
+.welcome h2 em {
+    font-style: normal;
+    color: #ad9aff;
+}
+
+.welcome p:not(.eyebrow) {
+    max-width: 540px;
+    color: #aeb5c8;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.orb {
+    width: 105px;
+    height: 105px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 43px;
+    color: #d9d1ff;
+    background: radial-gradient(circle at 35% 30%,#a69bff,#5540a0 55%,#25264d);
+    box-shadow: 0 0 55px #7562ff55;
+    margin-right: 30px;
+}
+
+.grid.two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 18px;
+}
+
+.card h3 {
+    font: 600 18px 'Space Grotesk';
+    margin: 0;
+}
+
+.count {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.drop {
+    margin-top: 20px;
+    border: 1px dashed #414b6a;
+    border-radius: 10px;
+    min-height: 125px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 6px;
+    cursor: pointer;
+    background: #151b2a;
+}
+
+.drop:hover {
+    border-color: var(--blue);
+}
+
+.upload-icon {
+    font-size: 20px;
+    color: #a99aff;
+}
+
+.drop b {
+    font-size: 12px;
+}
+
+.drop small,
+.muted,
+.tiny {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.drop input {
+    display: none;
+}
+
+.lesson-list {
+    margin-top: 13px;
+}
+
+.lesson {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 4px;
+    border-bottom: 1px solid #202638;
+    font-size: 12px;
+}
+
+.file-icon {
+    color: #9c91ff;
+}
+
+.file-name {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.delete {
+    border: 0;
+    background: transparent;
+    color: #8992a8;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.delete:hover {
+    color: #ff7e8d;
+}
+
+.empty {
+    padding: 5px;
+}
+
+.analyzer > h3 {
+    margin-bottom: 10px;
+}
+
+.analyzer > .muted {
+    line-height: 1.65;
+}
+
+.field-label {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 1.4px;
+    color: #aeb7cd;
+    margin: 22px 0 8px;
+}
+
+.url-input {
+    width: 100%;
+    padding: 13px 14px;
+    background: #0b101c;
+    border: 1px solid #303a52;
+    border-radius: 8px;
+    color: white;
+    outline: none;
+    font: 12px 'DM Sans';
+}
+
+.url-input:focus {
+    border-color: #8a83ff;
+}
+
+.primary,
+.secondary {
+    border: 0;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font: 600 12px 'DM Sans';
+    cursor: pointer;
+}
+
+.primary {
+    margin-top: 12px;
+    width: 100%;
+    color: #fff;
+    background: linear-gradient(100deg,#647dff,#9767ef);
+}
+
+.primary:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+.secondary {
+    background: #20283a;
+    color: #cbd2e5;
+    border: 1px solid #303a52;
+}
+
+.tiny {
+    font-size: 10px;
+    line-height: 1.5;
+    margin: 13px 0 0;
+}
+
+.progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #b8c0d4;
+    font-size: 11px;
+    margin-top: 14px;
+}
+
+.hidden {
+    display: none;
+}
+
+.spinner {
+    width: 15px;
+    height: 15px;
+    border: 2px solid #414a66;
+    border-top-color: #a99aff;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.results-card {
+    margin-top: 2px;
+}
+
+.results-empty {
+    text-align: center;
+    padding: 42px 10px;
+    color: var(--muted);
+}
+
+.empty-symbol {
+    font-size: 29px;
+    color: #9d8cff;
+    margin-bottom: 8px;
+}
+
+.results-empty b {
+    display: block;
+    color: #dce1ef;
+    font-size: 13px;
+}
+
+.results-empty p {
+    font-size: 11px;
+    margin: 7px 0 0;
+}
+
+.question-card {
+    padding: 17px 0;
+    border-top: 1px solid var(--line);
+}
+
+.qtop {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.qnum {
+    font-size: 10px;
+    color: #a99aff;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.confidence {
+    font-size: 9px;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    padding: 4px 8px;
+    border-radius: 20px;
+}
+
+.question-card h4 {
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 10px 0;
+}
+
+.choices {
+    font-size: 11px;
+    line-height: 1.9;
+    color: #aeb6c8;
+    white-space: pre-line;
+}
+
+.answer {
+    background: #172b2a;
+    border: 1px solid #285047;
+    padding: 11px 13px;
+    border-radius: 8px;
+    margin-top: 12px;
+    font-size: 12px;
+    color: #a4f0d1;
+}
+
+.explanation,
+.source {
+    font-size: 11px;
+    color: #aeb6c8;
+    line-height: 1.6;
+    margin: 10px 0 0;
+}
+
+.source strong {
+    color: #c7baff;
+}
+
+footer {
+    text-align: center;
+    color: #667087;
+    font-size: 10px;
+    padding: 10px 0 25px;
+}
+
+footer span {
+    padding: 0 7px;
+}
+
+@media(max-width:850px) {
+
+    .sidebar {
+        width: 190px;
+    }
+
+    main {
+        padding: 28px 24px;
+    }
+
+    .grid.two {
+        grid-template-columns: 1fr;
+    }
+
+    .orb {
+        margin-right: 5px;
+    }
+
+}
+
+@media(max-width:600px) {
+
+    .layout {
+        display: block;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 13px 14px;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+        padding: 0 5px 12px;
+    }
+
+    .brand-icon {
+        width: 33px;
+        height: 33px;
+    }
+
+    nav {
+        display: flex;
+        overflow-x: auto;
+        gap: 3px;
+    }
+
+    nav a {
+        white-space: nowrap;
+        padding: 9px;
+        font-size: 11px;
+    }
+
+    .side-note {
+        display: none;
+    }
+
+    main {
+        padding: 23px 14px;
+    }
+
+    .welcome {
+        padding: 24px 20px;
+        min-height: 185px;
+    }
+
+    .welcome h2 {
+        font-size: 25px;
+    }
+
+    .welcome p:not(.eyebrow) {
+        max-width: 95%;
+    }
+
+    .orb {
+        width: 57px;
+        height: 57px;
+        font-size: 25px;
+        flex-shrink: 0;
+        margin-left: 5px;
+    }
+
+    .card {
+        padding: 17px;
+    }
+
+    .status {
+        display: none;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+
+    <div class="brand">
+
+        <span class="brand-icon">✦</span>
+
+        <div>
+            <b>AI Quiz</b>
+            <small>STUDY ASSISTANT</small>
+        </div>
+
+    </div>
+
+    <nav>
+
+        <a class="active" href="#dashboard">▦ &nbsp; Dashboard</a>
+
+        <a href="#lessons">▤ &nbsp; My Lessons</a>
+
+        <a href="#analyzer">⌕ &nbsp; Quiz Analyzer</a>
+
+        <a href="#results">◫ &nbsp; Results</a>
+
+    </nav>
+
+    <div class="side-note">
+
+        Personal workspace
+
+        <br>
+
+        <span>Single-user experiment</span>
+
+    </div>
+
+</aside>
+
+
+<main>
+
+<header>
+
+    <div>
+
+        <p class="eyebrow">PERSONAL WORKSPACE</p>
+
+        <h1>Dashboard</h1>
+
+    </div>
+
+    <span class="status">
+        <i></i> AI workspace
+    </span>
+
+</header>
+
+
+<section class="welcome" id="dashboard">
+
+    <div>
+
+        <p class="eyebrow">YOUR STUDY PARTNER</p>
+
+        <h2>
+            Turn your lessons into
+            <br>
+            <em>clear answers.</em>
+        </h2>
+
+        <p>
+            Upload your study materials, add an authorized practice-quiz link,
+            and review AI-supported answers.
+        </p>
+
+    </div>
+
+    <div class="orb">✦</div>
+
+</section>
+
+
+<section class="grid two">
+
+
+<article class="card" id="lessons">
+
+    <div class="section-head">
+
+        <div>
+
+            <p class="eyebrow">KNOWLEDGE BASE</p>
+
+            <h3>My Lessons</h3>
+
+        </div>
+
+        <span class="count" id="lessonCount">
+            {{ lessons|length }} files
+        </span>
+
+    </div>
+
+
+    <label class="drop" for="lessonFile">
+
+        <span class="upload-icon">↑</span>
+
+        <b>Upload study material</b>
+
+        <small>PDF or TXT · Max 15 MB</small>
+
+        <input
+            id="lessonFile"
+            type="file"
+            accept=".pdf,.txt"
+        >
+
+    </label>
+
+
+    <div id="lessonList" class="lesson-list">
+
+        {% for lesson in lessons %}
+
+        <div class="lesson" data-id="{{ lesson.id }}">
+
+            <span class="file-icon">▤</span>
+
+            <span class="file-name">
+                {{ lesson.filename }}
+            </span>
+
+            <button
+                class="delete"
+                title="Delete"
+                onclick="deleteLesson({{ lesson.id }})"
+            >
+                ×
+            </button>
+
+        </div>
+
+        {% else %}
+
+        <p class="muted empty">
+            Your uploaded lessons will appear here.
+        </p>
+
+        {% endfor %}
+
+    </div>
+
+</article>
+
+
+<article class="card analyzer" id="analyzer">
+
+    <p class="eyebrow">AI ANALYSIS</p>
+
+    <h3>Analyze a practice quiz</h3>
+
+    <p class="muted">
+
+        Paste a publicly accessible or authorized practice-page URL.
+        The app reads the page and compares its questions with your uploaded lessons.
+
+    </p>
+
+
+    <label class="field-label" for="quizUrl">
+        QUIZ URL
+    </label>
+
+
+    <input
+        id="quizUrl"
+        class="url-input"
+        type="url"
+        placeholder="https://example.com/practice-quiz"
+    >
+
+
+    <button
+        id="analyzeBtn"
+        class="primary"
+        onclick="analyzeQuiz()"
+    >
+        ✦ &nbsp; Analyze Quiz
+    </button>
+
+
+    <div id="progress" class="progress hidden">
+
+        <span class="spinner"></span>
+
+        <span id="progressText">
+            Reading the quiz and consulting your lessons…
+        </span>
+
+    </div>
+
+
+    <p class="tiny">
+        The app does not submit answers to the external page
+        or bypass login/security controls.
+    </p>
+
+</article>
+
+</section>
+
+
+<section class="card results-card" id="results">
+
+    <div class="section-head">
+
+        <div>
+
+            <p class="eyebrow">YOUR ANALYSIS</p>
+
+            <h3>Results</h3>
+
+        </div>
+
+        <button
+            id="exportBtn"
+            class="secondary"
+            onclick="exportTxt()"
+            disabled
+        >
+            ↓ Export TXT
+        </button>
+
+    </div>
+
+
+    <div id="resultsArea" class="results-empty">
+
+        <div class="empty-symbol">✧</div>
+
+        <b>No analysis yet</b>
+
+        <p>
+            Your extracted questions and suggested answers
+            will appear here.
+        </p>
+
+    </div>
+
+</section>
+
+
+<footer>
+    AI Quiz Solver <span>·</span> Built for personal study and practice
+</footer>
+
+
+</main>
+
+</div>
+
+
+<script>
+
+let latestResults = null;
+
+
+// ==================================================
+// UPLOAD LESSON
+// ==================================================
+
+document.getElementById("lessonFile")
+.addEventListener("change", async (event) => {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const form = new FormData();
+
+    form.append("file", file);
+
+    showMessage("Uploading and processing lesson…");
+
+    try {
+
+        const res = await fetch(
+            "/api/lessons",
+            {
+                method: "POST",
+                body: form
+            }
+        );
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            throw new Error(data.error || "Upload failed.");
+        }
+
+        location.reload();
+
+    } catch (err) {
+
+        alert(err.message);
+
+    } finally {
+
+        event.target.value = "";
+
+    }
+
+});
+
+
+// ==================================================
+// PROGRESS MESSAGE
+// ==================================================
+
+function showMessage(message) {
+
+    const area = document.getElementById("progress");
+
+    document.getElementById("progressText").textContent = message;
+
+    area.classList.remove("hidden");
+
+}
+
+
+// ==================================================
+// DELETE LESSON
+// ==================================================
+
+async function deleteLesson(id) {
+
+    if (!confirm("Delete this lesson?")) return;
+
+    const res = await fetch(
+        `/api/lessons/${id}`,
+        {
+            method: "DELETE"
+        }
+    );
+
+    const data = await res.json();
+
+    if (!res.ok) {
+
+        return alert(data.error || "Delete failed.");
+
+    }
+
+    location.reload();
+
+}
+
+
+// ==================================================
+// ANALYZE QUIZ
+// ==================================================
+
+async function analyzeQuiz() {
+
+    const url = document
+        .getElementById("quizUrl")
+        .value
+        .trim();
+
+    if (!url) {
+        return alert("Paste a quiz URL first.");
+    }
+
+    const btn = document.getElementById("analyzeBtn");
+
+    btn.disabled = true;
+
+    document.getElementById("exportBtn").disabled = true;
+
+    showMessage(
+        "Reading the page and analyzing questions with your lessons…"
+    );
+
+    document.getElementById("resultsArea").innerHTML = `
+        <div class="results-empty">
+            <span class="spinner"></span>
+            <p>Analysis in progress…</p>
+        </div>
+    `;
+
+    try {
+
+        const res = await fetch(
+            "/api/analyze",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    url: url
+                })
+            }
+        );
+
+        const data = await res.json();
+
+        if (!res.ok) {
+
+            throw new Error(
+                data.error || "Analysis failed."
+            );
+
+        }
+
+        latestResults = data;
+
+        renderResults(data);
+
+        document.getElementById("exportBtn").disabled =
+            !(data.questions && data.questions.length);
+
+    } catch (err) {
+
+        document.getElementById("resultsArea").innerHTML = `
+            <div class="results-empty">
+                <b>Could not complete analysis</b>
+                <p>${escapeHtml(err.message)}</p>
+            </div>
+        `;
+
+    } finally {
+
+        btn.disabled = false;
+
+        document.getElementById("progress").classList.add("hidden");
+
+    }
+
+}
+
+
+// ==================================================
+// HTML SECURITY
+// ==================================================
+
+function escapeHtml(value) {
+
+    return String(value ?? "").replace(
+        /[&<>"']/g,
+
+        c => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[c])
+
+    );
+
+}
+
+
+// ==================================================
+// DISPLAY RESULTS
+// ==================================================
+
+function renderResults(data) {
+
+    const area = document.getElementById("resultsArea");
+
+    if (!data.questions || !data.questions.length) {
+
+        area.innerHTML = `
+            <div class="results-empty">
+                <b>No questions were extracted</b>
+                <p>Try another accessible practice page.</p>
+            </div>
+        `;
+
+        return;
+
+    }
+
+    let html = `
+        <p class="muted">
+            ${data.questions.length} question(s) analyzed
+        </p>
+    `;
+
+    data.questions.forEach((q, i) => {
+
+        const choices = Array.isArray(q.choices)
+            ? q.choices.join("\n")
+            : (q.choices || "");
+
+        html += `
+
+        <article class="question-card">
+
+            <div class="qtop">
+
+                <span class="qnum">
+                    QUESTION ${escapeHtml(q.number ?? i + 1)}
+                </span>
+
+                <span class="confidence">
+                    ${escapeHtml(q.confidence || "Not rated")} confidence
+                </span>
+
+            </div>
+
+
+            <h4>
+                ${escapeHtml(q.question || "Question text unavailable")}
+            </h4>
+
+
+            ${
+                choices
+                ? `<div class="choices">${escapeHtml(choices)}</div>`
+                : ""
+            }
+
+
+            <div class="answer">
+
+                <b>Suggested answer:</b>
+
+                ${escapeHtml(q.answer || "Not established by uploaded lessons")}
+
+            </div>
+
+
+            <p class="explanation">
+                ${escapeHtml(q.explanation || "")}
+            </p>
+
+
+            <p class="source">
+
+                <strong>Source:</strong>
+
+                ${escapeHtml(q.source || "Not identified")}
+
+            </p>
+
+        </article>
+
+        `;
+
+    });
+
+
+    if (data.notes) {
+
+        html += `
+            <p class="tiny">
+                Notes: ${escapeHtml(data.notes)}
+            </p>
+        `;
+
+    }
+
+    area.innerHTML = html;
+
+}
+
+
+// ==================================================
+// EXPORT RESULTS
+// ==================================================
+
+function exportTxt() {
+
+    if (!latestResults?.questions) return;
+
+    let output = "AI QUIZ SOLVER - ANALYSIS RESULTS\n\n";
+
+    latestResults.questions.forEach((q, i) => {
+
+        output += `Question ${q.number ?? i + 1}: ${q.question}\n`;
+
+        if (q.choices?.length) {
+
+            output += q.choices.join("\n") + "\n";
+
+        }
+
+        output += `
+Suggested answer: ${q.answer}
+Explanation: ${q.explanation}
+Source: ${q.source}
+Confidence: ${q.confidence}
+
+`;
+
+    });
+
+    if (latestResults.notes) {
+
+        output += `Notes: ${latestResults.notes}\n`;
+
+    }
+
+    const blob = new Blob(
+        [output],
+        {
+            type: "text/plain;charset=utf-8"
+        }
+    );
+
+    const a = document.createElement("a");
+
+    a.href = URL.createObjectURL(blob);
+
+    a.download = "quiz-analysis.txt";
+
+    a.click();
+
+    URL.revokeObjectURL(a.href);
+
+}
+
+</script>
+
+</body>
+</html>
